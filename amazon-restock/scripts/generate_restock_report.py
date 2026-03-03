@@ -26,11 +26,25 @@ OUTPUT_DIR = Path(__file__).parent.parent / "outputs"
 
 FEISHU_BASE_URL = "https://open.feishu.cn/open-apis"
 
-FEISHU_BITABLE_CONFIG = {
-    "app_token": "CpohbVU8EaL9tWsK0rlcONlwnkf",
-    "purchase_order_table_id": "tbl6sHazL0O6vmzY",
-    "product_table_id": "tblRHRkEweCEvNY0",
-}
+
+def get_feishu_bitable_config():
+    """Get Feishu Bitable configuration from environment variables."""
+    app_token = os.getenv("FEISHU_BITABLE_APP_TOKEN")
+    if not app_token:
+        raise ValueError("FEISHU_BITABLE_APP_TOKEN environment variable is required")
+
+    return {
+        "app_token": app_token,
+        "purchase_order_table_id": os.getenv(
+            "FEISHU_BITABLE_PURCHASE_ORDER_TABLE_ID", "tbl6sHazL0O6vmzY"
+        ),
+        "product_table_id": os.getenv(
+            "FEISHU_BITABLE_PRODUCT_TABLE_ID", "tblRHRkEweCEvNY0"
+        ),
+    }
+
+
+FEISHU_BITABLE_CONFIG = None  # Will be loaded dynamically
 
 DEFAULT_CONFIG = RestockConfig(
     target_coverage_days=90,
@@ -91,8 +105,9 @@ def feishu_api_request(
 
 
 def get_product_sku_mapping(access_token: str) -> dict:
-    app_token = FEISHU_BITABLE_CONFIG["app_token"]
-    table_id = FEISHU_BITABLE_CONFIG["product_table_id"]
+    config = get_feishu_bitable_config()
+    app_token = config["app_token"]
+    table_id = config["product_table_id"]
 
     endpoint = f"/bitable/v1/apps/{app_token}/tables/{table_id}/records/search"
     body = {"field_names": ["SKU"], "page_size": 500}
@@ -118,8 +133,9 @@ def get_product_sku_mapping(access_token: str) -> dict:
 
 
 def get_recent_purchase_orders(access_token: str) -> dict:
-    app_token = FEISHU_BITABLE_CONFIG["app_token"]
-    table_id = FEISHU_BITABLE_CONFIG["purchase_order_table_id"]
+    config = get_feishu_bitable_config()
+    app_token = config["app_token"]
+    table_id = config["purchase_order_table_id"]
 
     endpoint = f"/bitable/v1/apps/{app_token}/tables/{table_id}/records/search"
     body = {
