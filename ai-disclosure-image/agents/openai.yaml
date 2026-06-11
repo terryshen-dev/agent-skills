@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Disclosure Images"
+  short_description: "Add AI synthetic performer labels to images"
+  default_prompt: "Use $ai-disclosure-images to add compliant AI disclosure labels to these product listing images."
