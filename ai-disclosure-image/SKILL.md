@@ -15,16 +15,17 @@ This skill is an operational workflow, not legal advice. If the request depends 
 
 1. Identify the image set and whether each image includes a synthetic performer, AI-generated human, AI lifestyle scene, installation illustration, or only a product/rendering.
 2. Exclude sketch-style or black-and-white line-art installation diagrams, even when they include drawn hands or body outlines, unless the user explicitly asks to label illustrations.
-3. For New York synthetic performer ad risk, prefer this label unless the user gives different approved text:
+3. Exclude product-only installation instruction graphics when they show only products, parts, arrows, toilet tanks, hardware, tools, or finished product photos with no visible human-like performer.
+4. For New York synthetic performer ad risk, prefer this label unless the user gives different approved text:
 
 ```text
 Contains AI-Generated Performer
 ```
 
-4. Place the label inside the image, preferably bottom-right, with enough contrast to be conspicuous but not so strong that it dominates the creative.
-5. Preserve originals with the suffix `.original-before-ai-disclosure` before overwriting.
-6. Regenerate from the backup when changing text, opacity, placement, or styling so labels are not stacked on top of older labels.
-7. Verify final dimensions and visually inspect a contact sheet.
+5. Place the label inside the image, preferably bottom-right and close to the lower edge, with enough contrast to be conspicuous but not so strong that it dominates the creative.
+6. Preserve originals with the suffix `.original-before-ai-disclosure` before overwriting.
+7. Regenerate from the backup when changing text, opacity, placement, or styling so labels are not stacked on top of older labels.
+8. Verify final dimensions and visually inspect a contact sheet.
 
 ## Legal Reference
 
@@ -41,7 +42,11 @@ Core operating summary:
 
 Use `Contains AI-Generated Performer` for ad/listing images with AI-generated people, hands, installers, models, homeowners, seniors, presenters, or other human-like performers.
 
-Do not use the synthetic-performer label for sketch-style installation diagrams, black-and-white line art, technical drawings, or drawn hands/body outlines. Treat those as illustrations and skip them unless the user asks for an illustration disclosure.
+Do not use the synthetic-performer label for sketch-style installation diagrams, black-and-white line art, technical drawings, or drawn hands/body outlines. Treat those as non-performer illustrations and skip them unless the user explicitly asks for an illustration disclosure.
+
+Do not label product-only installation instruction panels, even if they contain photorealistic product photos, arrows, toilet tanks, internal hardware, tools, or finished product context. A performer requires a visible person, face, body, hand, arm, installer, model, presenter, or other human-like figure. Product hardware alone is not a performer.
+
+Skip examples: toilet handle or tank installation panels showing only parts, arrows, toilet tank interiors, and finished product shots.
 
 Use user-provided wording when supplied, but keep it semantically direct. Avoid vague labels such as only `AI` when compliance or customer transparency is the goal.
 
@@ -62,7 +67,10 @@ uv run --with pillow ~/.codex/skills/ai-disclosure-images/scripts/add_ai_disclos
   --label "Contains AI-Generated Performer" \
   --background-alpha 120 \
   --text-alpha 160 \
-  --placement auto \
+  --font-scale 0.012 \
+  --min-font-size 8 \
+  --placement bottom-right \
+  --margin-scale 0.006 \
   --preview /tmp/ai-disclosure-preview.jpg
 ```
 
@@ -71,10 +79,13 @@ Important options:
 - `--label`: disclosure text. Defaults to `Contains AI-Generated Performer`.
 - `--background-alpha`: white backing opacity, 0-255. Use 90-130 for a faded label, 180-220 for a more conspicuous label.
 - `--text-alpha`: gray text opacity, 0-255. Use 140-170 for softened labels, 220-255 for stronger labels.
+- `--font-scale`: disclosure text size as a fraction of image width. Use `0.012` for the smaller label size preferred in this workflow.
+- `--min-font-size`: minimum font size. Use `8` with `--font-scale 0.012` so small images still fit.
 - `--source current`: draw on the current file.
 - `--source backup`: draw from `.original-before-ai-disclosure` if present, otherwise current file. This is the default and should be used for revisions.
-- `--placement auto`: choose a bottom-preferred low-busy region. Use this when images have existing text, people, or product details near the default corner.
-- `--placement bottom-right`: place the mark at the bottom-right corner. Use this when the user prefers bottom-right placement.
+- `--placement bottom-right`: place the mark at the bottom-right corner. This is the preferred default for this workflow.
+- `--margin-scale`: margin from the image edge. Use `0.006` when the mark should sit close to the bottom-right edge.
+- `--placement auto`: choose a bottom-preferred low-busy region. Use this only when bottom-right would clearly cover important content.
 - `--placement bottom-auto`: force the label to the bottom edge while scanning horizontally for the least busy bottom location. Use this when the user explicitly wants the mark at the bottom and wants the script to avoid busier bottom regions.
 - `--bottom-margin-scale`: reduce this with `bottom-auto` when the design has blank footer space and the label should sit close to the bottom edge.
 - `--preview`: write a contact sheet after processing.
@@ -87,10 +98,11 @@ It can automatically choose among corners, bottom-biased edge positions, and gri
 
 Default placement:
 
-- Prefer bottom-right placement when there is open space there.
+- Prefer `--placement bottom-right --margin-scale 0.006` for ecommerce batch work unless the bottom-right corner clearly covers important content.
+- Prefer `--font-scale 0.012 --min-font-size 8` for the subtle label size used in this image batch.
 - Try to place disclosures at the bottom of the image first.
-- Use `--placement auto` for mixed ecommerce batches; it prefers bottom positions and falls back upward only when the lower image area is too busy.
 - Use `--placement bottom-right` when the user explicitly prefers the bottom-right corner.
+- Use `--placement auto` for mixed ecommerce batches only when bottom-right is likely to cover existing text, people, or product-critical details.
 - Use `--placement bottom-auto` with a smaller `--font-scale` when the user wants the mark at the bottom but needs horizontal placement flexibility.
 - Use `--bottom-margin-scale 0.006` when the user wants the mark close to the bottom edge or says the bottom has blank space.
 - Use bottom-right corner when the image has open space there.
